@@ -132,6 +132,10 @@
                 <input type="radio" name="contract_type" id="type_mini" value="minijob">
                 <label for="type_mini">💼 Minijob</label>
               </div>
+              <div class="choice">
+                <input type="radio" name="contract_type" id="type_azubi" value="ausbildung">
+                <label for="type_azubi">🎓 Ausbildung</label>
+              </div>
             </div>
           </div>
 
@@ -229,6 +233,80 @@
             </div>
           </div>
 
+          <!-- ===== Ausbildung (nur wenn Vertragsart = Ausbildung) ===== -->
+          <div id="azubiFields" class="hidden">
+            <div class="field">
+              <label>Ausbildungsart</label>
+              <div class="choices">
+                <div class="choice">
+                  <input type="radio" name="ausbildung_art" id="art_pf" value="pflegefach" checked>
+                  <label for="art_pf">Pflegefachfrau/-mann</label>
+                </div>
+                <div class="choice">
+                  <input type="radio" name="ausbildung_art" id="art_gpa" value="gpa">
+                  <label for="art_gpa">GPA (Pflegeassistenz)</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="ausbildung_ende">Ausbildungsende</label>
+              <input type="date" id="ausbildung_ende">
+            </div>
+
+            <div class="field">
+              <label for="pflegeschule">Pflegeschule <span class="hint">Name + Adresse</span></label>
+              <input type="text" id="pflegeschule" value="Berufliche Schule Burgstraße BS12, Burgstraße 33, 20535 Hamburg">
+            </div>
+
+            <!-- Verkürzung (nur Pflegefach) -->
+            <div class="field" id="verkuerzungField">
+              <label>Verkürzung? <span class="hint">z. B. wegen vorheriger GPA-Ausbildung</span></label>
+              <div class="choices">
+                <div class="choice"><input type="radio" name="verkuerzung" id="vk_nein" value="nein" checked><label for="vk_nein">❌ Nein (3 Jahre)</label></div>
+                <div class="choice"><input type="radio" name="verkuerzung" id="vk_ja" value="ja"><label for="vk_ja">✅ Ja (2 Jahre)</label></div>
+              </div>
+            </div>
+            <div class="field hidden" id="vorausbildungField">
+              <label for="vorausbildung">Vorausgegangene Ausbildung <span class="hint">im Dativ, z. B. „zur Gesundheits- und Pflegeassistentin"</span></label>
+              <input type="text" id="vorausbildung" value="zur Gesundheits- und Pflegeassistentin">
+            </div>
+            <div class="field hidden" id="verkuerzungMonateField">
+              <label for="verkuerzung_monate">Verkürzung um (Monate)</label>
+              <input type="number" id="verkuerzung_monate" min="1" max="24" step="1" value="12">
+            </div>
+
+            <!-- Vertiefungseinsatz (nur Pflegefach) -->
+            <div class="field" id="vertiefungField">
+              <label for="vertiefungseinsatz">Vertiefungseinsatz</label>
+              <input type="text" id="vertiefungseinsatz" value="allgemeinen ambulanten Akut- und Langzeitpflege">
+            </div>
+
+            <!-- GPA-Fortsetzung (nur GPA) -->
+            <div class="field hidden" id="gpaFortsetzungField">
+              <label>Fortsetzung bei anderem Träger? <span class="hint">Azubi hat die GPA-Ausbildung bei einem anderen Träger begonnen</span></label>
+              <div class="choices">
+                <div class="choice"><input type="radio" name="gpa_fortsetzung" id="gf_nein" value="nein" checked><label for="gf_nein">❌ Nein</label></div>
+                <div class="choice"><input type="radio" name="gpa_fortsetzung" id="gf_ja" value="ja"><label for="gf_ja">✅ Ja</label></div>
+              </div>
+            </div>
+
+            <!-- Ausbildungsvergütung -->
+            <div class="field">
+              <label>Ausbildungsvergütung (€ brutto/Monat) <span class="hint">Default: Pflegefach = TVAöD-Pflege; GPA = hausintern. 1. Jahr GPA ist geschätzt – bitte prüfen.</span></label>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <div style="flex:1 1 90px;"><label for="verg_j1" style="font-size:0.78rem;color:var(--gray);margin-bottom:4px;">1. Jahr</label><input type="number" id="verg_j1" min="0" step="0.01" value="1490.69"></div>
+                <div style="flex:1 1 90px;"><label for="verg_j2" style="font-size:0.78rem;color:var(--gray);margin-bottom:4px;">2. Jahr</label><input type="number" id="verg_j2" min="0" step="0.01" value="1552.07"></div>
+                <div style="flex:1 1 90px;" id="vergJ3Wrap"><label for="verg_j3" style="font-size:0.78rem;color:var(--gray);margin-bottom:4px;">3. Jahr</label><input type="number" id="verg_j3" min="0" step="0.01" value="1653.38"></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="ausbildung_urlaubstage">Urlaubstage / Jahr</label>
+              <input type="number" id="ausbildung_urlaubstage" min="20" max="40" step="1" value="30">
+            </div>
+          </div>
+
           <!-- Extra-Urlaub -->
           <div class="field">
             <label for="extra_vacation">Extra-Urlaubstage <span class="hint">zusätzlich zum gesetzlichen Anspruch, z. B. 0, 5, 10</span></label>
@@ -318,18 +396,53 @@
       const type = document.querySelector('input[name="contract_type"]:checked')?.value;
       const isFest = type === 'festanstellung';
       const isMini = type === 'minijob';
+      const isAzubi = type === 'ausbildung';
 
       $('befristungField').classList.toggle('hidden', !isFest);
       $('salaryField').classList.toggle('hidden', !isFest);
       $('weihnachtsgeldField').classList.toggle('hidden', !isFest);
       $('hourlyRateField').classList.toggle('hidden', !isMini);
+      $('azubiFields').classList.toggle('hidden', !isAzubi);
+
+      // Felder, die bei Ausbildung nicht gebraucht werden: aus-/einblenden + required steuern
+      $('job_title').closest('.field').classList.toggle('hidden', isAzubi);
+      $('days_per_week').closest('.field').classList.toggle('hidden', isAzubi);
+      $('extra_vacation').closest('.field').classList.toggle('hidden', isAzubi);
+      $('job_title').required = !isAzubi;
+      $('days_per_week').required = !isAzubi;
+      $('extra_vacation').required = !isAzubi;
+      if (isAzubi && !($('hours_per_week').value || '').trim()) $('hours_per_week').value = '38.5';
+      if (isAzubi) $('jobOtherField').classList.add('hidden');
 
       const bef = document.querySelector('input[name="befristung"]:checked')?.value;
       $('dauerField').classList.toggle('hidden', !(isFest && bef === 'befristet'));
+
+      if (isAzubi) updateAzubiVisibility();
+    }
+
+    function updateAzubiVisibility() {
+      const art = document.querySelector('input[name="ausbildung_art"]:checked')?.value;
+      const isGpa = art === 'gpa';
+      $('verkuerzungField').classList.toggle('hidden', isGpa);
+      $('vertiefungField').classList.toggle('hidden', isGpa);
+      $('gpaFortsetzungField').classList.toggle('hidden', !isGpa);
+      $('vergJ3Wrap').classList.toggle('hidden', isGpa);
+      const vk = document.querySelector('input[name="verkuerzung"]:checked')?.value === 'ja';
+      $('vorausbildungField').classList.toggle('hidden', isGpa || !vk);
+      $('verkuerzungMonateField').classList.toggle('hidden', isGpa || !vk);
+    }
+
+    // Vergütungs-Defaults je Ausbildungsart (überschreibbar)
+    function applyVergDefaults() {
+      const art = document.querySelector('input[name="ausbildung_art"]:checked')?.value;
+      if (art === 'gpa') { $('verg_j1').value = '1184.00'; $('verg_j2').value = '1268.00'; }
+      else { $('verg_j1').value = '1490.69'; $('verg_j2').value = '1552.07'; $('verg_j3').value = '1653.38'; }
     }
 
     document.querySelectorAll('input[name="contract_type"]').forEach(el => el.addEventListener('change', updateVisibility));
     document.querySelectorAll('input[name="befristung"]').forEach(el => el.addEventListener('change', updateVisibility));
+    document.querySelectorAll('input[name="ausbildung_art"]').forEach(el => el.addEventListener('change', () => { applyVergDefaults(); updateAzubiVisibility(); }));
+    document.querySelectorAll('input[name="verkuerzung"]').forEach(el => el.addEventListener('change', updateAzubiVisibility));
 
     $('job_title').addEventListener('change', () => {
       $('jobOtherField').classList.toggle('hidden', $('job_title').value !== '__other__');
@@ -377,32 +490,60 @@
         alert('Bitte das Bruttomonatsgehalt angeben.');
         return;
       }
-      let jobTitle = $('job_title').value;
-      if (jobTitle === '__other__') {
-        jobTitle = ($('job_title_other').value || '').trim();
-        if (!jobTitle) { alert('Bitte die Berufsbezeichnung eingeben.'); return; }
-      }
-
-      // contract_data (gleiche Keys wie generate-contract / Bot)
-      const data = {
-        contract_type: type,
-        start_date: toGermanDate($('start_date').value),
-        job_title: jobTitle,
-        hours_per_week: String(parseFloat($('hours_per_week').value.replace(',', '.'))),
-        days_per_week: $('days_per_week').value,
-        extra_vacation: String(parseInt($('extra_vacation').value, 10) || 0)
-      };
-
-      if (type === 'festanstellung') {
-        data.befristung = document.querySelector('input[name="befristung"]:checked').value;
-        if (data.befristung === 'befristet') data.befristung_dauer = ($('befristung_dauer').value || '').trim();
-        data.monthly_salary = String(parseFloat($('monthly_salary').value.replace(',', '.')));
-        data.weihnachtsgeld = document.querySelector('input[name="weihnachtsgeld"]:checked')?.value === 'ja';
+      let data;
+      if (type === 'ausbildung') {
+        const art = document.querySelector('input[name="ausbildung_art"]:checked')?.value || 'pflegefach';
+        if (!$('ausbildung_ende').value) { alert('Bitte das Ausbildungsende angeben.'); return; }
+        data = {
+          contract_type: 'ausbildung',
+          ausbildung_art: art,
+          start_date: toGermanDate($('start_date').value),
+          ausbildung_ende: toGermanDate($('ausbildung_ende').value),
+          pflegeschule: ($('pflegeschule').value || '').trim(),
+          hours_per_week: String(parseFloat(($('hours_per_week').value || '38.5').replace(',', '.'))),
+          ausbildung_urlaubstage: String(parseInt($('ausbildung_urlaubstage').value, 10) || 30),
+          verg_j1: ($('verg_j1').value || '').trim(),
+          verg_j2: ($('verg_j2').value || '').trim()
+        };
+        if (art === 'pflegefach') {
+          data.verg_j3 = ($('verg_j3').value || '').trim();
+          data.verkuerzung = document.querySelector('input[name="verkuerzung"]:checked')?.value === 'ja';
+          if (data.verkuerzung) {
+            data.vorausbildung = ($('vorausbildung').value || '').trim();
+            data.verkuerzung_monate = String(parseInt($('verkuerzung_monate').value, 10) || 12);
+          }
+          data.vertiefungseinsatz = ($('vertiefungseinsatz').value || '').trim();
+        } else {
+          data.gpa_fortsetzung = document.querySelector('input[name="gpa_fortsetzung"]:checked')?.value === 'ja';
+        }
       } else {
-        // Minijob: gleiche Defaults wie im Bot
-        data.hourly_rate = String(parseFloat($('hourly_rate').value.replace(',', '.')));
-        data.monthly_salary = '603';
-        data.weihnachtsgeld = false;
+        let jobTitle = $('job_title').value;
+        if (jobTitle === '__other__') {
+          jobTitle = ($('job_title_other').value || '').trim();
+          if (!jobTitle) { alert('Bitte die Berufsbezeichnung eingeben.'); return; }
+        }
+
+        // contract_data (gleiche Keys wie generate-contract / Bot)
+        data = {
+          contract_type: type,
+          start_date: toGermanDate($('start_date').value),
+          job_title: jobTitle,
+          hours_per_week: String(parseFloat($('hours_per_week').value.replace(',', '.'))),
+          days_per_week: $('days_per_week').value,
+          extra_vacation: String(parseInt($('extra_vacation').value, 10) || 0)
+        };
+
+        if (type === 'festanstellung') {
+          data.befristung = document.querySelector('input[name="befristung"]:checked').value;
+          if (data.befristung === 'befristet') data.befristung_dauer = ($('befristung_dauer').value || '').trim();
+          data.monthly_salary = String(parseFloat($('monthly_salary').value.replace(',', '.')));
+          data.weihnachtsgeld = document.querySelector('input[name="weihnachtsgeld"]:checked')?.value === 'ja';
+        } else {
+          // Minijob: gleiche Defaults wie im Bot
+          data.hourly_rate = String(parseFloat($('hourly_rate').value.replace(',', '.')));
+          data.monthly_salary = '603';
+          data.weihnachtsgeld = false;
+        }
       }
 
       btn.disabled = true;
@@ -428,18 +569,19 @@
         try {
           if (sid && wantContract) {
             btn.textContent = 'Vertrag wird erstellt …';
+            const vertragWort = type === 'ausbildung' ? 'Ausbildungsvertrag' : 'Arbeitsvertrag';
             const gen = await callFunction('generate-contract', { submission_id: sid, contract_data: data });
             if (gen && gen.success) {
               const link = gen.contract_url ? `<p style="margin:12px 0;"><a href="${gen.contract_url}">Vertrag in SharePoint öffnen</a></p>` : '';
               const folder = gen.folder_url ? `<p style="margin:12px 0;"><a href="${gen.folder_url}">Mitarbeiter-Ordner</a></p>` : '';
               await callFunction('send-notification', {
-                subject: `Neuer Arbeitsvertrag: ${name}`,
-                message: `<h2>Arbeitsvertrag erstellt</h2><p>Für <strong>${name}</strong> wurde aus den erfassten Vertragsdaten ein Arbeitsvertrag erstellt und in SharePoint abgelegt.</p>${link}${folder}`,
+                subject: `Neuer ${vertragWort}: ${name}`,
+                message: `<h2>${vertragWort} erstellt</h2><p>Für <strong>${name}</strong> wurde aus den erfassten Vertragsdaten ein ${vertragWort} erstellt und in SharePoint abgelegt.</p>${link}${folder}`,
                 recipient_email: 'info@luminaplus.de',
                 recipient_name: 'LuminaPlus Geschäftsführung',
                 sender_name: 'LuminaPlus eG'
               });
-              msg = 'Vertragsdaten gespeichert. Der Arbeitsvertrag wurde erstellt und an die Geschäftsführung gesendet.';
+              msg = `Vertragsdaten gespeichert. Der ${vertragWort} wurde erstellt und an die Geschäftsführung gesendet.`;
             }
           }
         } catch (e) {
