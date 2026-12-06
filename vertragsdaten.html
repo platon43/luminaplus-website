@@ -250,7 +250,7 @@
             </div>
 
             <div class="field">
-              <label for="ausbildung_ende">Ausbildungsende</label>
+              <label for="ausbildung_ende">Ausbildungsende <span class="hint" id="endeHint"></span></label>
               <input type="date" id="ausbildung_ende">
             </div>
 
@@ -430,6 +430,32 @@
       const vk = document.querySelector('input[name="verkuerzung"]:checked')?.value === 'ja';
       $('vorausbildungField').classList.toggle('hidden', isGpa || !vk);
       $('verkuerzungMonateField').classList.toggle('hidden', isGpa || !vk);
+      recalcAusbildungEnde();
+    }
+
+    // Ausbildungsende automatisch berechnen, wenn keine Verkürzung vorliegt:
+    // GPA = 2 Jahre, Pflegefach ohne Verkürzung = 3 Jahre (jeweils Ende = Beginn + Dauer − 1 Tag).
+    // Bei Verkürzung (Pflegefach) bleibt das Feld manuell (hängt vom Behörden-Bescheid ab).
+    function recalcAusbildungEnde() {
+      const endeEl = $('ausbildung_ende');
+      const hint = $('endeHint');
+      const art = document.querySelector('input[name="ausbildung_art"]:checked')?.value;
+      const vk = document.querySelector('input[name="verkuerzung"]:checked')?.value === 'ja';
+      const auto = art === 'gpa' ? 2 : (vk ? 0 : 3);   // 0 = manuell (Verkürzung)
+      if (!auto) {                                      // Verkürzung: manuell eingeben
+        endeEl.readOnly = false;
+        hint.textContent = 'bitte manuell eingeben (Verkürzung lt. Bescheid)';
+        return;
+      }
+      endeEl.readOnly = true;
+      const iso = $('start_date').value;
+      const m = (iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) { endeEl.value = ''; hint.textContent = `wird automatisch berechnet (${auto} Jahre ab Beginn)`; return; }
+      const dt = new Date(Date.UTC(+m[1] + auto, +m[2] - 1, +m[3]));  // Beginn + Dauer
+      dt.setUTCDate(dt.getUTCDate() - 1);                             // minus 1 Tag
+      const pad = (n) => String(n).padStart(2, '0');
+      endeEl.value = `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`;
+      hint.textContent = `automatisch berechnet (${auto} Jahre ab Beginn)`;
     }
 
     // Vergütungs-Defaults je Ausbildungsart (überschreibbar)
@@ -443,6 +469,8 @@
     document.querySelectorAll('input[name="befristung"]').forEach(el => el.addEventListener('change', updateVisibility));
     document.querySelectorAll('input[name="ausbildung_art"]').forEach(el => el.addEventListener('change', () => { applyVergDefaults(); updateAzubiVisibility(); }));
     document.querySelectorAll('input[name="verkuerzung"]').forEach(el => el.addEventListener('change', updateAzubiVisibility));
+    $('start_date').addEventListener('change', recalcAusbildungEnde);
+    $('start_date').addEventListener('input', recalcAusbildungEnde);
 
     $('job_title').addEventListener('change', () => {
       $('jobOtherField').classList.toggle('hidden', $('job_title').value !== '__other__');
